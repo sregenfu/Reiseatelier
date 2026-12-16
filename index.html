@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#e9f2f7">
+  <title>Reiseatelier – Deine Reise planen</title>
+  <link rel="preconnect" href="https://unpkg.com">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  <script defer src="planner.js"></script>
+  <script defer src="trip-file.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#top"><span class="brand-mark">✦</span><span>reiseatelier<small>DEIN WEG. DEINE REISE.</small></span></a>
+    <span class="top-note">Mit Vorfreude geplant <span>✧</span></span>
+  </header>
+  <main id="top">
+    <section class="hero">
+      <div class="hero-inner">
+        <p class="eyebrow">ZEIT FÜR NEUE PERSPEKTIVEN</p>
+        <h1>Deine Reise beginnt<br><em>mit einer Idee.</em></h1>
+        <p>Von der ersten Route bis zu besonderen Orten unterwegs – gestalte eine Reise, die zu dir passt.</p>
+        <a class="hero-link" href="#trip-form">Reise planen <span>↘</span></a>
+      </div>
+      <div class="hero-art" aria-hidden="true"><div class="art-sun"></div><div class="art-hill hill-one"></div><div class="art-hill hill-two"></div><span>FREIRAUM<br>FÜR NEUES</span></div>
+    </section>
+
+    <section class="planner layout-width">
+      <div class="section-title"><div><p class="eyebrow">DEINE REISEDATEN</p><h2>Wohin möchtest du?</h2></div><p>Jede schöne Reise fängt hier an.</p></div>
+      <form id="trip-form">
+        <div class="field-grid">
+          <label class="field"><span>STARTPUNKT</span><input id="start" value="Frankfurt am Main, Deutschland" required maxlength="200" placeholder="Stadt, Land"></label>
+          <label class="field"><span>ZIELORT ODER LAND</span><input id="destination" value="Göteborg, Schweden" required maxlength="200" placeholder="Stadt, Region oder Land"></label>
+          <label class="field"><span>ABREISEDATUM</span><input id="departure" type="date" required></label>
+          <label class="field"><span>DAUER IN TAGEN</span><input id="days" type="number" min="1" max="365" value="14" required></label>
+          <label class="field"><span>STANDARD-STRASSENSTRECKE</span><select id="distance-limit"><option value="50">Bis 50 km</option><option value="100">Bis 100 km</option><option value="150" selected>Bis 150 km</option><option value="variable">Variabel</option></select></label>
+          <label id="custom-distance-field" class="field" hidden><span>INDIVIDUELLE STRASSENSTRECKE IN KM</span><input id="custom-distance-limit" type="number" min="1" step="1" value="150" required disabled></label>
+        </div>
+        <label class="field period-strategy"><span>BEI ÄNDERUNG DER DAUER EINER BESTEHENDEN REISE</span><select id="period-strategy">
+          <option value="preserve">Tage und Aufenthalte beibehalten</option>
+          <option value="redistribute">Etappen neu verteilen, Aufenthaltsnächte beibehalten</option>
+        </select></label>
+        <button id="redistribute-now" class="filter" type="button" disabled>Etappen jetzt neu verteilen</button>
+        <p class="period-note">Datum und Dauer aktualisieren die bestehende Planung beim Verlassen des Feldes. Eine neue Reise ersetzt sie erst nach Bestätigung.</p>
+        <fieldset class="transport"><legend>WIE MÖCHTEST DU REISEN?</legend>
+          <label><input type="radio" name="transport" value="car" checked><span><b>🚘</b> Auto</span></label>
+          <label><input type="radio" name="transport" value="camper"><span><b>▰</b> Wohnmobil</span></label>
+          <label><input type="radio" name="transport" value="train"><span><b>🚆</b> Zug</span></label>
+          <label><input type="radio" name="transport" value="plane"><span><b>✈</b> Flugzeug</span></label>
+        </fieldset>
+        <div id="arrival-field" class="arrival-field" hidden>
+          <label class="field"><span id="arrival-label">ZIELBAHNHOF</span><input id="arrival" maxlength="200" placeholder="Name und Ort"></label>
+          <p>Ein Bahnhof oder Flughafen ist optional. Für eine Rundreise genügt der Ort im Zielfeld oben, zum Beispiel Stockholm.</p>
+        </div>
+        <fieldset id="local-question" class="rental-question" hidden>
+          <legend>WIE REIST DU IM ZIELLAND WEITER?</legend>
+          <label><input type="radio" name="local-transport" value="car"> Auto / Mietwagen</label>
+          <label><input type="radio" name="local-transport" value="train"> Zug (Schätzung + Verbindungscheck)</label>
+          <p>Die Rundreise endet wieder am eingegebenen Ankunftsort. Mietwagenbuchung und Zugfahrplan werden nicht in der App gebucht.</p>
+        </fieldset>
+        <div class="form-footer"><p>☼ Kostenlose Online-Dienste · keine Buchung in der App</p><button id="submit" class="primary" type="submit">Reise entdecken <span>→</span></button></div>
+      </form>
+      <div class="round-trip">
+        <p id="sweden-roundtrip-eyebrow" class="eyebrow">RUNDREISE IN SCHWEDEN</p>
+        <h3 id="sweden-roundtrip-title">Schweden entdecken ab Göteborg</h3>
+        <p id="sweden-roundtrip-description">Wähle eine Rundreise und deine Interessen. Ziele über der gewählten Entfernung können ausgeblendet werden; längere Fahrten ab einer Unterkunft bleiben mit Warnung eingeplant.</p>
+        <label id="sweden-ferry-field" class="field"><span>FÄHRVERBINDUNG</span><select id="sweden-ferry">
+          <option value="kiel">Kiel – Göteborg (Deutschland-Terminal)</option>
+          <option value="frederikshavn">Frederikshavn – Göteborg (Dänemark-Terminal)</option>
+        </select></label>
+        <label class="field"><span>RUNDREISEVORSCHLAG</span><select id="sweden-tour">
+          <option value="south">Südschweden: Küste und Vättern</option>
+          <option value="west">Westschweden: Bohuslän und Vänern</option>
+          <option value="east">Ostschweden: Stockholm und Schären</option>
+        </select></label>
+        <fieldset class="tour-interests">
+          <legend>WAS MÖCHTEST DU AUF DER RUNDREISE SEHEN?</legend>
+          <label><input type="checkbox" name="tour-interest" value="nature"> Natur</label>
+          <label><input type="checkbox" name="tour-interest" value="water"> Wasser und Küste</label>
+          <label><input type="checkbox" name="tour-interest" value="city"> Schöne Städte und Kultur</label>
+          <label><input type="checkbox" name="tour-interest" value="museum"> Museen</label>
+          <label><input type="checkbox" name="tour-interest" value="capital"> Hauptstadt</label>
+          <label><input type="checkbox" name="tour-interest" value="island"> Inseln und Schären</label>
+        </fieldset>
+        <p>Mehrfachauswahl: Ein Ziel passt, wenn es mindestens einem gewählten Thema entspricht. Ohne Auswahl werden alle Ziele verwendet. Passende Ziele aus weiteren Vorschlägen werden nach Möglichkeit ergänzt; höchstens 40. Die Auswahl gilt nur für „Rundreise anzeigen“.</p>
+        <p id="tour-selection-status" class="sub-status" aria-live="polite"></p>
+        <button id="sweden-trip" class="primary" type="button">Rundreise anzeigen <span>→</span></button>
+        <p id="sweden-roundtrip-note">Ein neuer Rundreisevorschlag ersetzt die bisherige Planung. Prüfe das Abreisedatum und wähle Auto oder Wohnmobil. Die Anreise nach Frederikshavn ist nicht berechnet.</p>
+      </div>
+      <div class="trip-files">
+        <h3>Gespeicherte Reise öffnen</h3>
+        <p>Eine zuvor aus Reiseatelier exportierte HTML-Datei importieren. Die aktuelle Planung wird ersetzt.</p>
+        <button id="import-trip" class="filter" type="button">Reise aus HTML importieren</button>
+        <input id="import-trip-file" type="file" accept=".html,.htm,text/html" hidden>
+      </div>
+    </section>
+
+    <p id="status" class="status layout-width" role="status" aria-live="polite">Dein nächstes Abenteuer wartet auf dich.</p>
+    <section id="results" class="results layout-width" hidden aria-label="Dein Reisevorschlag">
+      <div class="section-title results-title"><div><p class="eyebrow">DEIN REISEPLAN</p><h2>Ein erster Blick auf deine Reise.</h2><p id="resolved-route"></p></div><span class="pill">INDIVIDUELL FÜR DICH ✦</span></div>
+      <div class="trip-files">
+        <button id="export-trip" class="filter" type="button">Reise als HTML speichern</button>
+        <button id="print-trip" class="filter" type="button">Als PDF drucken</button>
+        <p>HTML kann später wieder importiert werden. Für PDF im Druckdialog „Als PDF speichern“ wählen.</p>
+      </div>
+      <p id="route-themes" class="sub-status" aria-live="polite" hidden></p>
+      <div class="stats">
+        <div><span id="distance-label">ENTFERNUNG · EINFACH</span><strong id="distance"></strong><small id="distance-kind"></small></div>
+        <div><span>REISEZEIT</span><strong id="drive-time"></strong><small id="time-kind"></small></div>
+        <div><span>REISEZEITRAUM</span><strong id="travel-period"></strong><small id="period-kind">Reisetage inklusive Abreisetag</small></div>
+      </div>
+      <section class="road-alternatives" aria-label="Alternative Straßenrouten">
+        <label class="field"><span>STRASSENABSCHNITT</span><select id="alternative-leg"></select></label>
+        <button id="find-alternatives" class="filter" type="button">Alternative Straßenwege suchen</button>
+        <p id="alternatives-status" class="sub-status" aria-live="polite"></p>
+        <div id="alternatives-list" class="alternatives-list" role="group" aria-label="Straßenrouten auswählen"></div>
+      </section>
+      <div class="map-panel"><div id="map" role="region" aria-label="Karte mit Route und ausgewählten Zwischenzielen"></div><div class="map-caption"><span>⌁ DEINE REISE AUF DER KARTE</span><span id="map-kind"></span></div></div>
+      <p class="disclaimer">Rote Fahnen markieren Sehenswürdigkeiten. Orange H markieren Unterkünfte der zuletzt geöffneten Etappe. Anklicken für Details und Auswahl. Gestrichelte Linien zeigen gegebenenfalls alternative Straßenwege.</p>
+      <div class="route-info">
+        <p id="transport-note"></p><p id="pause-note"></p><p id="ferry-note"></p>
+        <p>Maut und Fährpreise: unbekannt. Gebühren, Verbindungen und aktuelle Bedingungen bitte beim jeweiligen Anbieter prüfen.</p>
+      </div>
+      <section class="ferry-section" aria-label="Gewässer und Fähren">
+        <div class="section-title"><div><p class="eyebrow">AM WASSER UNTERWEGS</p><h2>Gewässer &amp; Fähren.</h2><p>Gewässer an bekannten Etappenzielen und vom Routing erkannte Fährabschnitte.</p></div></div>
+        <div id="water-ferries"></div>
+        <p class="disclaimer">Gewässer und Fährfahrten können in den Kartendaten fehlen. Fahrpläne, Anbieter und Fahrzeugbedingungen bitte selbst prüfen.</p>
+      </section>
+      <div class="itinerary-head"><div><p class="eyebrow">ETAPPE FÜR ETAPPE</p><h2>Deine Route im Detail.</h2><p>Öffne eine Etappe, um den Tag zu ändern, Alternativen oder eine Unterkunft auszuwählen und die Anzahl der Nächte festzulegen. Mehrere Ziele können am selben Tag liegen.</p><p id="distance-filter-status" class="sub-status" aria-live="polite"></p></div></div>
+      <fieldset id="planned-sights" class="planned-sights" hidden>
+        <legend>SEHENSWÜRDIGKEITEN AUSWÄHLEN</legend>
+        <p>Häkchen entfernen, um ein Ziel zu überspringen. Du kannst es später wieder auswählen.</p>
+        <div id="planned-sights-list"></div>
+      </fieldset>
+      <div id="legs" class="legs"></div>
+      <div id="discovery">
+      <div class="discover-head"><div><p class="eyebrow">INSPIRATION IM ZIELLAND</p><h2>Was möchtest du entdecken?</h2><p>Vorschläge im Zielland ab der letzten Unterkunft; falls keine gewählt ist, ab dem letzten Ziel beziehungsweise Ankunftspunkt. Ausgewählte Orte werden in dieser Reihenfolge angefahren.</p></div></div>
+      <div class="filters" role="group" aria-label="Interessen">
+        <button type="button" class="filter active" data-interest="all" aria-pressed="true">Alle Orte</button>
+        <button type="button" class="filter" data-interest="nature" aria-pressed="false">Natur</button>
+        <button type="button" class="filter" data-interest="waterfall" aria-pressed="false">Wasserfälle</button>
+        <button type="button" class="filter" data-interest="water" aria-pressed="false">Am Wasser</button>
+        <button type="button" class="filter" data-interest="city" aria-pressed="false">Städte &amp; Kultur</button>
+      </div>
+      <label class="field sight-search"><span>GEFUNDENE SEHENSWÜRDIGKEITEN FILTERN</span><input id="sight-search" type="search" placeholder="Name der Sehenswürdigkeit"></label>
+      <p class="disclaimer">Unvollständige OpenStreetMap-Suche; die Entfernung wird mit dem PKW-Profil berechnet und kann Fähren einschließen.</p>
+      <p id="sights-status" class="sub-status" aria-live="polite"></p>
+      <button id="retry-sights" class="filter" type="button">Sehenswürdigkeiten erneut suchen</button>
+      <div id="sights" class="sight-grid"></div>
+      <button id="more-sights" class="filter more-sights" type="button" hidden>Weitere Orte anzeigen</button>
+      </div>
+      <section id="stays-section" class="stays-section">
+        <div class="section-title"><div><p class="eyebrow">ANKOMMEN &amp; WOHLFÜHLEN</p><h2>Weitere Unterkünfte am Ziel.</h2><p>Diese zusätzlichen Vorschläge liegen nahe deinem Ziel. Für die Routenplanung wähle eine Unterkunft direkt in der jeweiligen Etappe aus.</p></div>
+          <label class="stay-select"><span>ART DER UNTERKUNFT</span><select id="stay-type"><option value="hotel">Hotels &amp; Pensionen</option><option value="apartment">Ferienwohnungen &amp; -häuser</option><option value="camping">Camping &amp; Stellplätze</option><option value="none">Keine Unterkunft</option></select></label>
+        </div>
+        <label class="choose"><input id="stay-website-only" type="checkbox"> Nur Unterkünfte mit Anbieterwebsite</label>
+        <p id="stays-status" class="sub-status" aria-live="polite"></p>
+        <div id="stays" class="stay-grid"></div>
+        <button id="more-stays" class="filter more-sights" type="button" hidden>Weitere Unterkünfte anzeigen</button>
+        <p class="disclaimer">Keine Live-Verfügbarkeit, Preise oder direkte Buchung. Nicht jeder Campingplatz ist für jedes Fahrzeug geeignet.</p>
+      </section>
+      <aside class="notice"><span>✧</span><div><strong>Vorfreude ist die schönste Planung.</strong><p>Bitte Öffnungszeiten, Wetter und saisonale Verfügbarkeit für dein Reisedatum selbst prüfen. Die Rückreise ist nicht enthalten.</p></div></aside>
+    </section>
+  </main>
+  <footer><span>✦ &nbsp; REISEATELIER</span><span>Kartendaten © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap-Mitwirkende</a> · Photon · OSRM · Wikipedia</span></footer>
+</body>
+</html>
